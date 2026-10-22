@@ -24,6 +24,8 @@ On every `git commit`:
 
 ## Install
 
+Requires Node.js 22.23.4+, 24.22.1+ or 26.12.1+, the patched lines of the Node.js security release of 21 October 2026 (`engines`: `^22.23.4 || ^24.22.1 || >=26.12.1`). CI tests exactly these three versions; on every Node.js security release, `engines` and the CI matrix in `.github/workflows/ci.yml` are raised together.
+
 ```bash
 npm i -D docsync-hook
 npx docsync-hook install
