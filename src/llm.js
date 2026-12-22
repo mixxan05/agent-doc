@@ -154,6 +154,11 @@ export async function checkDocs({ diff, docs, config, apiKey, fetchImpl = fetch 
   } finally {
     clearTimeout(timer);
   }
+  // Anthropic route only: a cut-off (max_tokens) or declined (refusal) reply is an HTTP 200
+  // whose text can be half a JSON document. Name the reason instead of "not valid JSON".
+  if (config.provider !== 'openai' && json?.stop_reason && json.stop_reason !== 'end_turn') {
+    throw new Error(`LLM stopped before a complete answer (stop_reason: ${json.stop_reason})`);
+  }
   const text = extract(json);
   if (typeof text !== 'string' || text === '') {
     throw new Error('LLM response contained no text content');

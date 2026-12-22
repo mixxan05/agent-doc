@@ -81,6 +81,7 @@ A doc-sync helper that blocks commits would be worse than no helper. Therefore *
 - network error or DNS failure
 - request timeout (`timeoutMs`)
 - non-2xx API response (rate limits, auth errors, outages)
+- a reply that was cut off or declined by the model — the warning names the stop reason, e.g. `max_tokens` or `refusal`
 - unparseable or contract-violating model output
 
 On top of that, the installed hook line is `npx --no-install docsync-hook run || exit 0` — even if the binary itself is missing, your commit goes through.
@@ -112,7 +113,7 @@ Run it via `Terminal → Run Task… → docsync: toggle on/off` (or bind a keyb
 - **The diff is the only code context.** The model sees your docs and the staged diff, not the whole codebase. Sweeping refactors may need manual doc passes.
 - **Large commits are skipped.** Anything above `maxDiffKb` (default 60 KB) is not checked at all, by design.
 - **The doc set is capped at 256 KB.** Files beyond the cap are reported on stderr and not checked. Very large doc trees need narrower `docGlobs`.
-- **Replies are capped too.** A doc file whose rewritten content exceeds the response budget will fail JSON parsing and fall back to a warning — huge single files don't work well.
+- **Replies are capped too.** A doc file whose rewritten content exceeds the response budget is cut off and falls back to a warning — huge single files don't work well. The warning says `stop_reason: max_tokens`, so you can tell this apart from a model that answered with broken JSON (it used to read "not valid JSON" in both cases).
 - **One API call per commit** costs money and adds latency (up to `timeoutMs` in the worst case). Use `toggle` during rapid-fire WIP commits.
 - **Partial commits (`git commit <path>`) work, with a quirk.** The doc update lands in the commit, but git's main index may afterwards still hold the pre-update doc state (`git status` shows `MM`). Run `git add` on the doc file (or commit with `-a`) next time to resync — don't blind-commit a stale index.
 - **`--no-verify` skips everything.** As with any git hook, `git commit --no-verify` bypasses docsync entirely.

@@ -117,6 +117,16 @@ test('checkDocs throws on responses without text content', async () => {
   );
 });
 
+test('checkDocs names the stop reason of a cut-off or declined reply', async () => {
+  for (const reason of ['max_tokens', 'refusal']) {
+    const fetchImpl = async () => mockResponse({ ...anthropicText('{"changes_needed": tr'), stop_reason: reason });
+    await assert.rejects(
+      checkDocs({ diff: DIFF, docs: DOCS, config: { ...DEFAULT_CONFIG }, apiKey: 'k', fetchImpl }),
+      new RegExp(`stop_reason: ${reason}`)
+    );
+  }
+});
+
 test('checkDocs aborts hanging requests after timeoutMs', async () => {
   const fetchImpl = (url, options) =>
     new Promise((resolvePromise, reject) => {
